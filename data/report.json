@@ -1,0 +1,82 @@
+[
+  {
+    "file": "MH-CAP-I-2025-26.pdf",
+    "issues": [],
+    "year": "2025-26",
+    "round": "I",
+    "pages": 1566,
+    "records": 34433,
+    "institutes": 368,
+    "choices": 2179
+  },
+  {
+    "file": "MH-CAP-I-2026-27.pdf",
+    "issues": [],
+    "year": "2026-27",
+    "round": "I",
+    "pages": 1580,
+    "records": 36059,
+    "institutes": 380,
+    "choices": 2304
+  },
+  {
+    "file": "MH-CAP-II-2025-26.pdf",
+    "issues": [],
+    "year": "2025-26",
+    "round": "II",
+    "pages": 1516,
+    "records": 33463,
+    "institutes": 370,
+    "choices": 2150
+  },
+  {
+    "file": "MH-CAP-II-2026-27.pdf",
+    "issues": [],
+    "year": "2026-27",
+    "round": "II",
+    "pages": 1540,
+    "records": 34391,
+    "institutes": 385,
+    "choices": 2294
+  },
+  {
+    "file": "MH-CAP-III-2025-26.pdf",
+    "issues": [],
+    "year": "2025-26",
+    "round": "III",
+    "pages": 1359,
+    "records": 17983,
+    "institutes": 369,
+    "choices": 2116
+  },
+  {
+    "file": "MH-CAP-III-2026-27.pdf",
+    "issues": [],
+    "year": "2026-27",
+    "round": "III",
+    "pages": 1415,
+    "records": 19839,
+    "institutes": 386,
+    "choices": 2281
+  },
+  {
+    "file": "MH-CAP-IV-2025-26.pdf",
+    "issues": [],
+    "year": "2025-26",
+    "round": "IV",
+    "pages": 1234,
+    "records": 13745,
+    "institutes": 371,
+    "choices": 2086
+  },
+  {
+    "file": "MH-CAP-IV-2026-27.pdf",
+    "issues": [],
+    "year": "2026-27",
+    "round": "IV",
+    "pages": 1275,
+    "records": 14764,
+    "institutes": 387,
+    "choices": 2241
+  }
+]

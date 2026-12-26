@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>MahaCAP · Engineering cutoff explorer</title>
+<link rel="stylesheet" href="/static/style.css?v=3">
+<script src="/static/app.js?v=4" defer></script>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#07665c"/><path d="M6 16 20 9 34 16 20 23Z" fill="#bdf3d2"/><path d="M11 21V27L20 31 29 27V21L20 26Z" fill="white"/><path d="M33 17V26" stroke="white" stroke-width="2"/></svg>MahaCAP</div>
+<span class="sub">Maharashtra Engineering Admissions</span>
+<button class="ghost" id="info">Data &amp; sources</button>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<div><div class="label">MHT-CET &nbsp; / &nbsp; FIRST YEAR ENGINEERING</div>
+<h1>Explore college cutoffs</h1>
+<p>Compare your percentile with historical CAP rounds across Maharashtra.</p></div>
+<img src="/static/campus.svg" alt="">
+</section>
+{% for r in reports if r.issues %}<p class="warning">Partial data for {{r.file}}. Check data/report.json for excluded pages.</p>{% endfor %}
+<div class="grid">
+<form id="filters">
+<div class="between"><h2>Search filters</h2><button type="reset" class="link">Reset</button></div>
+<label for="score">Your percentile</label>
+<input name="score" id="score" inputmode="decimal" required placeholder="Enter your CET percentile..." maxlength="11" autocomplete="off">
+<label for="cycle">Academic year / CAP round</label>
+<select id="cycle" name="cycle" required autocomplete="off">
+<option value="" selected>Choose the year / CAP Round...</option>
+{% for v in opts.cycles %}<option>{{v}}</option>{% endfor %}</select>
+<div class="preference">
+<label for="seat">Choose your Seat-Type</label>
+<span class="counter" id="seatCount">0 / {{limits.seat}}</span>
+<select id="seat" disabled data-limit="{{limits.seat}}" aria-describedby="seatHint seatCount" required autocomplete="off"><option value="">Add a code…</option></select>
+<div id="codes" aria-live="polite"></div>
+<small id="seatHint"><span id="seatTip">Choose 1–{{limits.seat}} codes that apply to you.</span> <button type="button" class="link" id="help" aria-haspopup="dialog">Code guide</button></small>
+</div>
+{% for key, label, item in [('city', 'City Preference', 'city'), ('branch', 'Branch Preference', 'branch')] %}
+<div class="preference">
+<label for="{{key}}">{{label}}</label>
+<span class="counter" id="{{key}}Count">0 / {{limits[key]}}</span>
+<select id="{{key}}" required disabled data-limit="{{limits[key]}}" aria-describedby="{{key}}Hint {{key}}Count"><option value="">Choose a {{item}}…</option></select>
+<small id="{{key}}Hint">Select 1–{{limits[key]}} in order of preference or choose All.</small>
+<ol class="choices" id="{{key}}Order" aria-label="{{label}} order"></ol>
+</div>
+{% endfor %}
+<div id="announce" role="status" class="sr-only"></div>
+<button class="go" type="submit">Find cutoffs <span aria-hidden="true">→</span></button>
+</form>
+<section class="results">
+<div class="between"><h2 id="heading">Matching cutoffs</h2><button class="ghost" id="export" disabled>↓ &nbsp; Export CSV</button></div>
+<p id="status" role="status"></p>
+<div id="applied"></div>
+<div class="card" id="empty">
+<div class="empty-icon" aria-hidden="true">
+<svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 8h22M5 16h22M5 24h22"/><g fill="#e4f4ee"><circle cx="11" cy="8" r="3"/><circle cx="22" cy="16" r="3"/><circle cx="14" cy="24" r="3"/></g></svg>
+</div>
+<h3 id="prompt">Start with your percentile and CAP round</h3>
+<p id="explain">Then choose a seat type and your city and branch preferences.</p>
+</div>
+<div class="card" id="records" hidden>
+<div class="row titles"><span>Institute &amp; branch</span><span>Seat</span><span>Cutoff</span><span>Source</span></div>
+<div id="list"></div>
+<div class="between pager"><small id="range"></small><div><button id="prev" class="ghost">← Prev</button> <button id="next" class="ghost">Next →</button></div></div>
+</div>
+<p class="foot">Historical comparisons only. Check the current CET Cell rules for eligibility. A past cutoff cannot guarantee admission.</p>
+<small id="writer"></small>
+</section>
+</div>
+</main>
+<dialog id="sources" aria-labelledby="sourceTitle">
+<button class="ghost close" type="button">Close</button>
+<h2 id="sourceTitle">Data &amp; sources</h2>
+<p>Each row shows the five-digit college code. The longer choice code identifies a specific course at that college. Select the page number to check the original.</p>
+<h3>Imported documents</h3>
+{% for r in reports %}<p><a href="{{url_for('source',name=r.file)}}" target="_blank" rel="noopener">{{r.file}}</a><br>{{r.institutes}} institutes · {{r.records}} records · {{r.issues|length}} import issues</p>{% endfor %}
+<h3>City and branch preferences</h3>
+<p>Choices come from the selected report. All includes every entry for that preference and removes its ranking. Choose a specific entry to start a new ranked list. City labels use institute codes and the CET Cell directories. Rural campuses may appear under a nearby town or taluka. Check the campus address before applying.</p>
+{% if unmapped %}<p>These institutes are under “City unlisted” until their codes are added to institute_cities.csv.</p>
+<ul>{% for code, name in unmapped.items() %}<li>{{code}} · {{name}}</li>{% endfor %}</ul>{% endif %}
+<a href="https://cetcell.mahacet.org/" target="_blank" rel="noopener">State CET Cell</a>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="guide-top">
+<div class="between"><h2 id="guideTitle">Reading the Seat-Type</h2><button type="button" class="ghost close">Close</button></div>
+<input id="lookup" type="search" aria-label="Search code guide" placeholder="Search by code or meaning, e.g. GOBCS">
+</div>
+<div class="guide-content">
+<div id="intro">
+<p>In standard codes, <b>G</b> indicates general seats and <b>L</b> indicates ladies’ seats. <b>OPEN</b> is the open category. <b>H</b>, <b>O</b> and <b>S</b> at the end indicate home university, other than home university and state level. For example, <b>GOPENS</b> denotes a general open state-level seat.</p>
+<p>Only select codes applicable to you. A seat pool can have special allotment conditions. Verify your candidature, current rules and documents with the <a href="https://cetcell.mahacet.org/" target="_blank" rel="noopener"><strong>State CET Cell</strong></a>.</p>
+<p>PWDR and DEFR identify common reserved seats. Check the allotment stage for conversions. EWS has separate eligibility requirements.</p>
+<h3>Meaning of Each Code</h3>
+<small>Only codes published in the selected round appear in the seat dropdown.</small>
+</div>
+<p id="lookupStatus" role="status" hidden></p>
+{% for title, items in guide %}
+<details class="code-section" {{ 'open' if loop.first }}>
+<summary>{{loop.index}}. {{title}}</summary>
+<dl>{% for code, meaning, level in items %}
+<div class="definition"><dt>{{code}}</dt><dd>{{meaning}}<small>{{level}}</small></dd></div>
+{% endfor %}</dl>
+</details>
+{% endfor %}
+</div>
+</dialog>
+<script type="application/json" id="options">{{opts.by_cycle|tojson}}</script>
+</body></html>
